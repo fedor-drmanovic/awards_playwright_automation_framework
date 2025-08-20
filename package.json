@@ -1,0 +1,35 @@
+{
+  "name": "playwright-automation-framework",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:docker": "docker-compose run playwright-runner",
+    "test:report": "playwright show-report",
+    "test:trace": "playwright show-trace",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:clean": "docker-compose down -v --remove-orphans",
+    "claude:test": "claude",
+    "claude:page": "claude",
+    "windows:setup": "powershell -ExecutionPolicy Bypass -File scripts\\windows-setup.ps1",
+    "lint": "eslint tests/ pages/ utils/",
+    "format": "prettier --write tests/ pages/ utils/"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "playwright": "^1.40.0",
+    "dotenv": "^16.0.0",
+    "allure-playwright": "^2.0.0",
+    "cross-env": "^7.0.0"
+  }
+}

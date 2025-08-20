@@ -1,0 +1,153 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run All Tests",
+      "type": "npm",
+      "script": "test",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Run Tests Headed",
+      "type": "npm",
+      "script": "test:headed",
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Debug Tests",
+      "type": "npm",
+      "script": "test:debug",
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Docker Up",
+      "type": "shell",
+      "command": "docker-compose up -d",
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Docker Down",
+      "type": "shell",
+      "command": "docker-compose down",
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Claude Code - Generate Test",
+      "type": "shell",
+      "command": "claude",
+      "args": ["generate test for ${input:testFeature}"],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Claude - Generate Test",
+      "type": "shell",
+      "command": "claude",
+      "args": [
+        "generate playwright test for ${input:testFeature} with VS Code integration"
+      ],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Claude - Review File",
+      "type": "shell",
+      "command": "claude",
+      "args": [
+        "review this file: ${file} and suggest VS Code compatible improvements"
+      ],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Claude - Optimize Tests",
+      "type": "shell",
+      "command": "claude",
+      "args": [
+        "optimize the test suite in ${workspaceFolder} for Windows and VS Code"
+      ],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Generate Postman Collection",
+      "type": "shell",
+      "command": "claude",
+      "args": ["generate postman collection for ${input:apiFeature}"],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "testFeature",
+      "description": "What feature should Claude generate a test for?",
+      "default": "login flow",
+      "type": "promptString"
+    },
+    {
+      "id": "apiFeature",
+      "description": "What API feature should Claude generate a Postman collection for?",
+      "default": "authentication API",
+      "type": "promptString"
+    }
+  ]
+}

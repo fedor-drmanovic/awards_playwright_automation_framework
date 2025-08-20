@@ -1,0 +1,83 @@
+name: Playwright Tests - Windows
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Cache node modules
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Newman CLI
+        run: |
+          npm install -g newman
+          npm install -g newman-reporter-html
+          npm install -g newman-reporter-junitfull
+        shell: powershell
+
+      - name: Start Docker Desktop
+        run: |
+          # Start Docker Desktop service
+          Start-Service docker
+          docker --version
+        shell: powershell
+
+      - name: Start test environment
+        run: docker-compose up -d
+        shell: powershell
+
+      - name: Wait for services
+        run: |
+          Start-Sleep -Seconds 30
+          docker-compose ps
+        shell: powershell
+
+      - name: Run Playwright tests
+        run: npm run test
+        shell: powershell
+
+      - name: Run Postman API tests
+        run: npm run test:postman:test
+        shell: powershell
+
+      - name: Run All API Tests
+        run: npm run test:api:all
+        shell: powershell
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-windows
+          path: playwright-report/
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postman-report-windows
+          path: reports/postman/
+          retention-days: 30
+
+      - name: Cleanup
+        if: always()
+        run: docker-compose down
+        shell: powershell

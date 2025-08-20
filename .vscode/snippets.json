@@ -1,0 +1,34 @@
+{
+  "playwright-test": {
+    "prefix": "pwtest",
+    "body": [
+      "import { test, expect } from '@playwright/test';",
+      "",
+      "test.describe('${1:Test Suite Name}', () => {",
+      "  test('${2:test description}', async ({ page }) => {",
+      "    await page.goto('${3:/}');",
+      "    $0",
+      "  });",
+      "});"
+    ],
+    "description": "Create a basic Playwright test"
+  },
+  "page-object": {
+    "prefix": "pwpage",
+    "body": [
+      "import { BasePage } from './BasePage.js';",
+      "",
+      "export class ${1:PageName}Page extends BasePage {",
+      "  constructor(page) {",
+      "    super(page);",
+      "    this.${2:element} = '${3:selector}';",
+      "  }",
+      "",
+      "  async ${4:methodName}() {",
+      "    $0",
+      "  }",
+      "}"
+    ],
+    "description": "Create a page object class"
+  }
+}

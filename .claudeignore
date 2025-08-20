@@ -1,0 +1,14 @@
+# .claudeignore
+node_modules\
+reports\
+test-results\
+playwright-report\
+.git\
+*.log
+docker\
+.env.local
+.env
+*.tmp
+Thumbs.db
+.DS_Store
+.vscode\extensions

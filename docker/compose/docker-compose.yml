@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  test-app:
+    build:
+      context: ./docker/test-env
+      dockerfile: Dockerfile.app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=test
+      - DATABASE_URL=postgresql://test:test@postgres:5432/testdb
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - test-network
+
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=test
+      - POSTGRES_PASSWORD=test
+      - POSTGRES_DB=testdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - test-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - test-network
+
+  playwright-runner:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.playwright
+    volumes:
+      - ./tests:/app/tests
+      - ./reports:/app/reports
+      - ./config:/app/config
+    environment:
+      - BASE_URL=http://test-app:3000
+    depends_on:
+      - test-app
+    networks:
+      - test-network
+
+volumes:
+  postgres-data:
+
+networks:
+  test-network:
+    driver: bridge

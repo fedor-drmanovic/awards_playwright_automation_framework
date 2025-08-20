@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "project": {
+    "name": "Playwright Automation Framework Windows",
+    "type": "test-automation",
+    "language": "javascript",
+    "framework": "playwright",
+    "platform": "windows",
+    "editor": "vscode"
+  },
+  "ai": {
+    "model": "claude-sonnet-4-20250514",
+    "temperature": 0.1,
+    "max_tokens": 4000
+  },
+  "test": {
+    "framework": "playwright",
+    "testDir": ".\\tests",
+    "pageObjectDir": ".\\pages",
+    "utilsDir": ".\\utils",
+    "configDir": ".\\config"
+  },
+  "generation": {
+    "includeComments": true,
+    "includeTypeScript": false,
+    "includeBestPractices": true,
+    "windowsCompatible": true,
+    "vscodeIntegration": true
+  },
+  "paths": {
+    "separator": "\\",
+    "scriptsDir": ".\\scripts",
+    "reportsDir": ".\\reports"
+  }
+}
