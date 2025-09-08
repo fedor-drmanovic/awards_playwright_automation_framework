@@ -1,5 +1,5 @@
+// pages/BasePage.js
 import path from "path";
-import { fileURLToPath } from "url";
 
 export class BasePage {
   constructor(page) {
@@ -27,13 +27,12 @@ export class BasePage {
   }
 
   async screenshot(name) {
-    // Windows-compatible path handling
     const screenshotDir = path.join(process.cwd(), "reports", "screenshots");
     const screenshotPath = path.join(screenshotDir, `${name}.png`);
     await this.page.screenshot({ path: screenshotPath });
+    return screenshotPath;
   }
 
-  // Windows-specific utility method
   async getWindowsPath(relativePath) {
     return path.resolve(relativePath).replace(/\//g, "\\");
   }

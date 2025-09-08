@@ -1,0 +1,164 @@
+# azure-pipelines.yml
+trigger:
+- main
+- develop
+
+schedules:
+- cron: "0 2 * * *"
+  displayName: Daily test run
+  branches:
+    include:
+    - main
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  node_version: '18.x'
+  solution: '**/*.sln'
+  buildPlatform: 'Any CPU'
+  buildConfiguration: 'Release'
+
+stages:
+- stage: Test
+  displayName: 'Complete Test Automation'
+  jobs:
+  - job: PlaywrightAndPostmanTests
+    displayName: 'Playwright + Postman + Jira Integration'
+    strategy:
+      matrix:
+        Chromium:
+          browserName: 'chromium'
+        Firefox:
+          browserName: 'firefox'
+        WebKit:
+          browserName: 'webkit'
+    steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '$(node_version)'
+      displayName: 'Install Node.js'
+
+    - task: Npm@1
+      inputs:
+        command: 'ci'
+      displayName: 'Install dependencies'
+
+    - task: Npm@1
+      inputs:
+        command: 'custom'
+        customCommand: 'install -g newman newman-reporter-html newman-reporter-junitfull @atlassian/cli'
+      displayName: 'Install global tools'
+
+    # Modern approach: Use PowerShell with docker-compose commands
+    - task: PowerShell@2
+      inputs:
+        targetType: 'inline'
+        script: |
+          Write-Host "Starting Docker services..."
+          docker-compose --version
+          docker-compose up -d
+          Write-Host "Docker services started"
+      displayName: 'Start test environment with docker-compose'
+
+    - task: PowerShell@2
+      inputs:
+        targetType: 'inline'
+        script: |
+          $timeout = 300
+          $elapsed = 0
+          do {
+            try {
+              $response = Invoke-WebRequest -Uri "http://localhost:3000/health" -TimeoutSec 5
+              if ($response.StatusCode -eq 200) {
+                Write-Host "Service is ready"
+                break
+              }
+            } catch {
+              Write-Host "Waiting for service..."
+            }
+            Start-Sleep -Seconds 10
+            $elapsed += 10
+          } while ($elapsed -lt $timeout)
+          
+          if ($elapsed -ge $timeout) {
+            Write-Host "Service health check timed out"
+            docker-compose logs
+            exit 1
+          }
+      displayName: 'Wait for services to be healthy'
+
+    - task: Npm@1
+      inputs:
+        command: 'custom'
+        customCommand: 'run test -- --project=$(browserName)'
+      displayName: 'Run Playwright tests'
+      env:
+        CI: true
+
+    - task: Npm@1
+      inputs:
+        command: 'custom'
+        customCommand: 'run test:postman:test'
+      displayName: 'Run Postman tests'
+      continueOnError: true
+
+    - task: Npm@1
+      inputs:
+        command: 'custom'
+        customCommand: 'run jira:create:test-execution'
+      displayName: 'Create Jira test execution report'
+      continueOnError: true
+      env:
+        JIRA_HOST: $(JIRA_HOST)
+        JIRA_USERNAME: $(JIRA_USERNAME)
+        JIRA_API_TOKEN: $(JIRA_API_TOKEN)
+        JIRA_PROJECT_KEY: $(JIRA_PROJECT_KEY)
+
+    - task: Npm@1
+      condition: failed()
+      inputs:
+        command: 'custom'
+        customCommand: 'run jira:workflow:auto'
+      displayName: 'Process test failures in Jira'
+      continueOnError: true
+      env:
+        JIRA_HOST: $(JIRA_HOST)
+        JIRA_USERNAME: $(JIRA_USERNAME)
+        JIRA_API_TOKEN: $(JIRA_API_TOKEN)
+        JIRA_PROJECT_KEY: $(JIRA_PROJECT_KEY)
+
+    - task: PublishTestResults@2
+      inputs:
+        testResultsFormat: 'JUnit'
+        testResultsFiles: '**/*test-results.xml'
+        testRunTitle: 'Test Results - $(browserName)'
+      condition: succeededOrFailed()
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: 'playwright-report'
+        artifact: 'PlaywrightReport-$(browserName)'
+        publishLocation: 'pipeline'
+      displayName: 'Publish Playwright Report'
+      condition: succeededOrFailed()
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: 'reports/postman'
+        artifact: 'PostmanReport-$(browserName)'
+        publishLocation: 'pipeline'
+      displayName: 'Publish Postman Report'
+      condition: succeededOrFailed()
+
+    # Modern cleanup approach
+    - task: PowerShell@2
+      inputs:
+        targetType: 'inline'
+        script: |
+          Write-Host "Cleaning up Docker services..."
+          docker-compose down --volumes --remove-orphans
+          docker system prune -f --volumes
+          Write-Host "Cleanup completed"
+      displayName: 'Cleanup test environment'
+      condition: always()

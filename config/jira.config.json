@@ -1,0 +1,41 @@
+{
+  "host": "${JIRA_HOST}",
+  "apiVersion": "2",
+  "strictSSL": true,
+  "customFields": {
+    "testResults": "customfield_10001",
+    "automationStatus": "customfield_10002",
+    "testEnvironment": "customfield_10003",
+    "severity": "customfield_10004"
+  },
+  "issueTypes": {
+    "bug": "Bug",
+    "task": "Task",
+    "story": "Story",
+    "testExecution": "Test Execution"
+  },
+  "priorities": {
+    "critical": "Highest",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "components": {
+    "automation": "Test Automation",
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "api": "API"
+  },
+  "workflows": {
+    "testFailure": {
+      "createBug": true,
+      "assignToAuthor": true,
+      "notifyTeam": true,
+      "linkToTestExecution": true
+    },
+    "testPass": {
+      "updateExecutionStatus": true,
+      "closeLinkedBugs": false
+    }
+  }
+}

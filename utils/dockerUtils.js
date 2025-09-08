@@ -1,3 +1,4 @@
+// utils/dockerUtils.js
 import { exec } from "child_process";
 import { promisify } from "util";
 
@@ -5,7 +6,6 @@ const execAsync = promisify(exec);
 
 export class DockerUtils {
   static async startEnvironment() {
-    // Windows-specific Docker commands
     await execAsync("docker-compose up -d", {
       shell: "powershell.exe",
       cwd: process.cwd(),
@@ -24,7 +24,6 @@ export class DockerUtils {
     const start = Date.now();
     while (Date.now() - start < timeout) {
       try {
-        // Windows-compatible health check
         await execAsync(
           `docker-compose exec ${serviceName} curl -f http://localhost:${port}/health`,
           { shell: "powershell.exe" }

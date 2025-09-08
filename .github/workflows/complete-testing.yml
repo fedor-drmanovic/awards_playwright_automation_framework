@@ -1,0 +1,125 @@
+# .github/workflows/complete-testing.yml
+name: Complete Test Automation - Windows
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 2 * * *' # Daily at 2 AM
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: windows-latest
+    
+    strategy:
+      matrix:
+        browser: [chromium, firefox, webkit]
+        
+    steps:
+    - uses: actions/checkout@v4
+    
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 18
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: |
+        npm ci
+        npx playwright install --with-deps
+      shell: powershell
+      
+    - name: Install Newman and Jira CLI
+      run: |
+        npm install -g newman newman-reporter-html newman-reporter-junitfull
+        npm install -g @atlassian/cli
+      shell: powershell
+      
+    - name: Start Docker Environment
+      run: |
+        docker --version
+        docker-compose up -d
+        Start-Sleep -Seconds 30
+      shell: powershell
+      
+    - name: Wait for Services
+      run: |
+        $timeout = 300
+        $elapsed = 0
+        do {
+          try {
+            $response = Invoke-WebRequest -Uri "http://localhost:3000/health" -TimeoutSec 5
+            if ($response.StatusCode -eq 200) {
+              Write-Host "Service is ready"
+              break
+            }
+          } catch {
+            Write-Host "Waiting for service..."
+          }
+          Start-Sleep -Seconds 10
+          $elapsed += 10
+        } while ($elapsed -lt $timeout)
+      shell: powershell
+      
+    - name: Run Playwright Tests
+      run: npm run test -- --project=${{ matrix.browser }}
+      shell: powershell
+      env:
+        CI: true
+        
+    - name: Run Postman API Tests
+      run: npm run test:postman:test
+      shell: powershell
+      continue-on-error: true
+      
+    - name: Create Jira Test Execution Report
+      run: npm run jira:create:test-execution
+      shell: powershell
+      continue-on-error: true
+      env:
+        JIRA_HOST: ${{ secrets.JIRA_HOST }}
+        JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}
+        JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+        JIRA_PROJECT_KEY: ${{ secrets.JIRA_PROJECT_KEY }}
+        
+    - name: Process Test Failures in Jira
+      if: failure()
+      run: npm run jira:workflow:auto
+      shell: powershell
+      continue-on-error: true
+      env:
+        JIRA_HOST: ${{ secrets.JIRA_HOST }}
+        JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}
+        JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+        JIRA_PROJECT_KEY: ${{ secrets.JIRA_PROJECT_KEY }}
+        
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: playwright-report-${{ matrix.browser }}
+        path: playwright-report/
+        retention-days: 30
+        
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: postman-report-${{ matrix.browser }}
+        path: reports/postman/
+        retention-days: 30
+        
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: jira-reports-${{ matrix.browser }}
+        path: reports/jira/
+        retention-days: 30
+        
+    - name: Cleanup
+      if: always()
+      run: |
+        docker-compose down
+        docker system prune -f
+      shell: powershell

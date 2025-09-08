@@ -1,40 +1,22 @@
-import path from "path";
-import { fileURLToPath } from "url";
+// pages/LoginPage.js
+import { BasePage } from "./BasePage.js";
 
-export class BasePage {
+export class LoginPage extends BasePage {
   constructor(page) {
-    this.page = page;
+    super(page);
+    this.emailInput = '[data-testid="email"]';
+    this.passwordInput = '[data-testid="password"]';
+    this.loginButton = '[data-testid="login-button"]';
+    this.errorMessage = '[data-testid="error-message"]';
   }
 
-  async goto(url) {
-    await this.page.goto(url);
+  async login(email, password) {
+    await this.fill(this.emailInput, email);
+    await this.fill(this.passwordInput, password);
+    await this.click(this.loginButton);
   }
 
-  async waitForSelector(selector, options = {}) {
-    return await this.page.waitForSelector(selector, options);
-  }
-
-  async click(selector) {
-    await this.page.click(selector);
-  }
-
-  async fill(selector, text) {
-    await this.page.fill(selector, text);
-  }
-
-  async getText(selector) {
-    return await this.page.textContent(selector);
-  }
-
-  async screenshot(name) {
-    // Windows-compatible path handling
-    const screenshotDir = path.join(process.cwd(), "reports", "screenshots");
-    const screenshotPath = path.join(screenshotDir, `${name}.png`);
-    await this.page.screenshot({ path: screenshotPath });
-  }
-
-  // Windows-specific utility method
-  async getWindowsPath(relativePath) {
-    return path.resolve(relativePath).replace(/\//g, "\\");
+  async getErrorMessage() {
+    return await this.getText(this.errorMessage);
   }
 }

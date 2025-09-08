@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   test-app:
@@ -50,6 +50,32 @@ services:
       - test-app
     networks:
       - test-network
+
+  newman-runner:
+    image: postman/newman:latest
+    volumes:
+      # Windows path mapping for Postman collections and environments
+      - type: bind
+        source: ./collections
+        target: /etc/newman/collections
+      - type: bind
+        source: ./environments
+        target: /etc/newman/environments
+      - type: bind
+        source: ./reports/postman
+        target: /etc/newman/reports
+    environment:
+      - BASE_URL=http://test-app:3000
+    depends_on:
+      - test-app
+    networks:
+      - test-network
+    command: >
+      newman run /etc/newman/collections/auth-api.postman_collection.json
+      -e /etc/newman/environments/testing.postman_environment.json
+      -r cli,html,junitfull
+      --reporter-html-export /etc/newman/reports/newman-report.html
+      --reporter-junitfull-export /etc/newman/reports/newman-report.xml
 
 volumes:
   postgres-data:

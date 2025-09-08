@@ -1,3 +1,4 @@
+// utils/testData.js
 import fs from "fs/promises";
 import path from "path";
 
@@ -9,7 +10,6 @@ export const generateTestUser = () => ({
 });
 
 export const loadFixture = async (filename) => {
-  // Windows-compatible path resolution
   const fixturePath = path.resolve(process.cwd(), "fixtures", filename);
   const data = await fs.readFile(fixturePath, "utf8");
   return JSON.parse(data);
