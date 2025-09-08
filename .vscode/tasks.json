@@ -1,3 +1,4 @@
+// .vscode/tasks.json
 {
   "version": "2.0.0",
   "tasks": [
@@ -20,120 +21,49 @@
       "label": "Run Tests Headed",
       "type": "npm",
       "script": "test:headed",
-      "group": "test",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
+      "group": "test"
     },
     {
       "label": "Debug Tests",
       "type": "npm",
       "script": "test:debug",
-      "group": "test",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
+      "group": "test"
     },
     {
       "label": "Docker Up",
       "type": "shell",
       "command": "docker-compose up -d",
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
+      "group": "build"
     },
     {
       "label": "Docker Down",
       "type": "shell",
       "command": "docker-compose down",
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
+      "group": "build"
     },
     {
-      "label": "Claude Code - Generate Test",
-      "type": "shell",
-      "command": "claude",
-      "args": ["generate test for ${input:testFeature}"],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
+      "label": "Run Postman Tests",
+      "type": "npm",
+      "script": "test:postman",
+      "group": "test"
     },
     {
-      "label": "Claude - Generate Test",
-      "type": "shell",
-      "command": "claude",
-      "args": [
-        "generate playwright test for ${input:testFeature} with VS Code integration"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
+      "label": "Run All API Tests",
+      "type": "npm",
+      "script": "test:api:all",
+      "group": "test"
     },
     {
-      "label": "Claude - Review File",
-      "type": "shell",
-      "command": "claude",
-      "args": [
-        "review this file: ${file} and suggest VS Code compatible improvements"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
+      "label": "Create Jira Bug Report",
+      "type": "npm",
+      "script": "jira:create:bug",
+      "group": "build"
     },
     {
-      "label": "Claude - Optimize Tests",
-      "type": "shell",
-      "command": "claude",
-      "args": [
-        "optimize the test suite in ${workspaceFolder} for Windows and VS Code"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Generate Postman Collection",
-      "type": "shell",
-      "command": "claude",
-      "args": ["generate postman collection for ${input:apiFeature}"],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
+      "label": "Update Jira Status",
+      "type": "npm",
+      "script": "jira:update:status",
+      "group": "build"
     }
   ],
   "inputs": [
@@ -147,6 +77,11 @@
       "id": "apiFeature",
       "description": "What API feature should Claude generate a Postman collection for?",
       "default": "authentication API",
+      "type": "promptString"
+    },
+    {
+      "id": "jiraIssueKey",
+      "description": "Enter Jira issue key (e.g., PROJ-123)",
       "type": "promptString"
     }
   ]

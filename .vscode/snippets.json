@@ -30,5 +30,31 @@
       "}"
     ],
     "description": "Create a page object class"
+  },
+  "postman-collection": {
+    "prefix": "postman",
+    "body": [
+      "{",
+      "  \"info\": {",
+      "    \"name\": \"${1:API Collection Name}\",",
+      "    \"description\": \"${2:Collection Description}\",",
+      "    \"schema\": \"https://schema.getpostman.com/json/collection/v2.1.0/collection.json\"",
+      "  },",
+      "  \"item\": [",
+      "    {",
+      "      \"name\": \"${3:Request Name}\",",
+      "      \"request\": {",
+      "        \"method\": \"${4:GET}\",",
+      "        \"url\": {",
+      "          \"raw\": \"{{baseUrl}}/${5:endpoint}\",",
+      "          \"host\": [\"{{baseUrl}}\"],",
+      "          \"path\": [\"${5:endpoint}\"]",
+      "        }",
+      "      }",
+      "    }",
+      "  ]",
+      "}"
+    ],
+    "description": "Create a basic Postman collection"
   }
 }

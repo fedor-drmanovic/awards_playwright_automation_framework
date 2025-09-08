@@ -1,3 +1,4 @@
+// .claude-code.json
 {
   "version": "1.0",
   "project": {
@@ -6,7 +7,8 @@
     "language": "javascript",
     "framework": "playwright",
     "platform": "windows",
-    "editor": "vscode"
+    "editor": "vscode",
+    "integrations": ["postman", "jira", "docker"]
   },
   "ai": {
     "model": "claude-sonnet-4-20250514",
@@ -20,12 +22,24 @@
     "utilsDir": ".\\utils",
     "configDir": ".\\config"
   },
+  "postman": {
+    "collectionsDir": ".\\collections",
+    "environmentsDir": ".\\environments",
+    "reportsDir": ".\\reports\\postman"
+  },
+  "jira": {
+    "templatesDir": ".\\jira\\templates",
+    "workflowsDir": ".\\jira\\workflows",
+    "reportsDir": ".\\reports\\jira"
+  },
   "generation": {
     "includeComments": true,
     "includeTypeScript": false,
     "includeBestPractices": true,
     "windowsCompatible": true,
-    "vscodeIntegration": true
+    "vscodeIntegration": true,
+    "postmanIntegration": true,
+    "jiraIntegration": true
   },
   "paths": {
     "separator": "\\",

@@ -1,0 +1,20 @@
+How to run the scripts:
+
+powershell# Basic syntax
+npm run script-name
+
+# Examples
+npm run test
+npm run test:headed
+npm run docker:up
+npm run jira:create:bug
+6. Scripts with parameters:
+powershell# Claude scripts with custom parameters
+npm run claude:test --feature="user registration"
+npm run claude:postman --api="user management API"
+7. Verify your scripts work:
+powershell# List all available scripts
+npm run
+
+# Test a simple script
+npm run test:report

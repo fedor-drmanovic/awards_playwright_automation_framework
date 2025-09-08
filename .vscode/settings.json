@@ -17,8 +17,6 @@
     "**/test-results": true,
     "**/playwright-report": true
   },
-  "playwright.reuseBrowser": true,
-  "playwright.showTrace": true,
   "terminal.integrated.defaultProfile.windows": "PowerShell",
   "terminal.integrated.profiles.windows": {
     "PowerShell": {
@@ -30,5 +28,22 @@
       "args": [],
       "icon": "terminal-cmd"
     }
-  }
+  },
+  "playwright.reuseBrowser": true,
+  "playwright.showTrace": true,
+  "playwright.testDir": "./tests",
+  "postman.syncCollection": true,
+  "postman.environmentPath": "./environments/",
+  "postman.collectionPath": "./collections/",
+  "postman.defaultEnvironment": "development",
+  "postman.showVariableHints": true,
+  "jira.workingProject": "${JIRA_PROJECT_KEY}",
+  "jira.baseUrl": "https://${JIRA_HOST}",
+  "jira.enableWorkingIssue": true,
+  "jira.createIssueAssignToMe": true,
+  "atlascode.jira.enabled": true,
+  "atlascode.jira.explorer.enabled": true,
+  "atlascode.jira.todoIssues.enabled": true,
+  "atlascode.outputLevel": "info",
+  "jira-plugin.workingProject": ""
 }
