@@ -15,10 +15,13 @@ export default defineConfig({
     ['allure-playwright']
   ],
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
+    baseURL: process.env.CI ? (process.env.BASE_URL || 'http://test-app:3000') : (process.env.BASE_URL || 'http://localhost:3000'),
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
+    // Additional settings for Docker environment
+    actionTimeout: 10000,
+    navigationTimeout: 30000,
   },
   projects: [
     {
@@ -38,9 +41,12 @@ export default defineConfig({
       use: { ...devices['Pixel 5'] },
     },
   ],
-  webServer: {
-    command: 'docker-compose up test-app',
-    url: 'http://localhost:3000',
+  webServer: process.env.CI ? undefined : {
+    command: 'docker-compose up test-app -d',
+    url: 'http://localhost:3000/health',
     reuseExistingServer: !process.env.CI,
+    timeout: 120 * 1000, // 2 minutes
+    stderr: 'pipe',
+    stdout: 'pipe',
   },
 });

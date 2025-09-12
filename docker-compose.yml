@@ -1,0 +1,109 @@
+# Main Docker Compose file for Test Automation Framework
+version: "3.8"
+
+services:
+  test-app:
+    build:
+      context: ./
+      dockerfile: docker/test-env/Dockerfile.app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=test
+      - DATABASE_URL=postgresql://test:test@postgres:5432/testdb
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=test
+      - POSTGRES_PASSWORD=test
+      - POSTGRES_DB=testdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test -d testdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+  playwright-runner:
+    build:
+      context: ./
+      dockerfile: docker/Dockerfile.playwright
+    volumes:
+      - ./tests:/app/tests
+      - ./reports:/app/reports
+      - ./config:/app/config
+      - ./playwright.config.js:/app/playwright.config.js
+    environment:
+      - BASE_URL=http://test-app:3000
+      - CI=true
+    depends_on:
+      test-app:
+        condition: service_healthy
+    networks:
+      - test-network
+    profiles:
+      - test
+
+  newman-runner:
+    image: postman/newman:latest
+    volumes:
+      - type: bind
+        source: ./collections
+        target: /etc/newman/collections
+      - type: bind
+        source: ./environments
+        target: /etc/newman/environments
+      - type: bind
+        source: ./reports/postman
+        target: /etc/newman/reports
+    environment:
+      - BASE_URL=http://test-app:3000
+    depends_on:
+      test-app:
+        condition: service_healthy
+    networks:
+      - test-network
+    profiles:
+      - test
+    command: >
+      newman run /etc/newman/collections/auth-api.postman_collection.json
+      -e /etc/newman/environments/testing.postman_environment.json
+      -r cli,html,junitfull
+      --reporter-html-export /etc/newman/reports/newman-report.html
+      --reporter-junitfull-export /etc/newman/reports/newman-report.xml
+
+volumes:
+  postgres-data:
+
+networks:
+  test-network:
+    driver: bridge

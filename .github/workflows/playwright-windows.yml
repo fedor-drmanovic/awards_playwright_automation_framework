@@ -53,13 +53,35 @@ jobs:
         shell: powershell
 
       - name: Start test environment
-        run: docker-compose up -d
+        run: |
+          docker-compose up -d test-app postgres redis
+          Write-Host "Waiting for services to be ready..."
+          Start-Sleep -Seconds 45
         shell: powershell
 
       - name: Wait for services
         run: |
-          Start-Sleep -Seconds 30
-          docker-compose ps
+          $timeout = 120
+          $elapsed = 0
+          do {
+            try {
+              $response = Invoke-WebRequest -Uri "http://localhost:3000/health" -TimeoutSec 10 -UseBasicParsing
+              if ($response.StatusCode -eq 200) {
+                Write-Host "Services are ready!"
+                break
+              }
+            } catch {
+              Write-Host "Waiting for services... ($elapsed seconds elapsed)"
+            }
+            Start-Sleep -Seconds 10
+            $elapsed += 10
+          } while ($elapsed -lt $timeout)
+          
+          if ($elapsed -ge $timeout) {
+            Write-Host "Services did not start within timeout"
+            docker-compose logs test-app
+            exit 1
+          }
         shell: powershell
 
       - name: Run Playwright tests

@@ -56,27 +56,41 @@ jobs:
     - name: Start Docker Environment
       run: |
         docker --version
-        docker-compose up -d
-        Start-Sleep -Seconds 30
+        docker-compose up -d test-app postgres redis
+        Write-Host "Starting core services..."
+        Start-Sleep -Seconds 45
       shell: powershell
       
     - name: Wait for Services
       run: |
-        $timeout = 300
+        $timeout = 180
         $elapsed = 0
         do {
           try {
-            $response = Invoke-WebRequest -Uri "http://localhost:3000/health" -TimeoutSec 5
+            $response = Invoke-WebRequest -Uri "http://localhost:3000/health" -TimeoutSec 10 -UseBasicParsing
             if ($response.StatusCode -eq 200) {
               Write-Host "Service is ready"
+              $healthData = $response.Content | ConvertFrom-Json
+              Write-Host "Health check response: $($healthData.status) - $($healthData.service)"
               break
             }
           } catch {
-            Write-Host "Waiting for service..."
+            Write-Host "Waiting for service... ($elapsed seconds elapsed)"
+            if ($elapsed -gt 60 -and $elapsed % 30 -eq 0) {
+              Write-Host "Checking service status:"
+              docker-compose ps
+            }
           }
           Start-Sleep -Seconds 10
           $elapsed += 10
         } while ($elapsed -lt $timeout)
+        
+        if ($elapsed -ge $timeout) {
+          Write-Host "Services did not start within timeout. Getting logs:"
+          docker-compose logs test-app
+          docker-compose ps
+          exit 1
+        }
       shell: powershell
       
     - name: Run Playwright Tests
