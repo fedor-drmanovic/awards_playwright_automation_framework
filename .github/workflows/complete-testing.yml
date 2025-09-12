@@ -1,13 +1,28 @@
 # .github/workflows/complete-testing.yml
 name: Complete Test Automation - Windows
 
+# AUTOMATIC TRIGGERS TEMPORARILY DISABLED  
+# Uncomment the lines below when Docker container with app environment is ready:
+# on:
+#   push:
+#     branches: [main, develop]
+#   pull_request:
+#     branches: [main]
+#   schedule:
+#     - cron: '0 2 * * *' # Daily at 2 AM
+
+# Manual trigger only (for now)
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main]
-  schedule:
-    - cron: '0 2 * * *' # Daily at 2 AM
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: 'Browser to test (chromium, firefox, webkit, or all)'
+        required: false
+        default: 'chromium'
+      run_jira_integration:
+        description: 'Run Jira integration tests'
+        required: false
+        default: 'false'
 
 jobs:
   test:

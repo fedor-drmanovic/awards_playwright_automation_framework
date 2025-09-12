@@ -1,10 +1,21 @@
 name: Playwright Tests - Windows
 
+# AUTOMATIC TRIGGERS TEMPORARILY DISABLED
+# Uncomment the lines below when Docker container with app environment is ready:
+# on:
+#   push:
+#     branches: [main, develop]
+#   pull_request:
+#     branches: [main]
+
+# Manual trigger only (for now)
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: 'Run Playwright tests'
+        required: false
+        default: 'true'
 
 jobs:
   test:
