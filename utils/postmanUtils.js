@@ -3,10 +3,183 @@ import fs from "fs/promises";
 import path from "path";
 import { exec } from "child_process";
 import { promisify } from "util";
+import axios from "axios";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const execAsync = promisify(exec);
 
 export class PostmanUtils {
+  constructor() {
+    this.apiKey = process.env.POSTMAN_API_KEY;
+    this.baseURL = 'https://api.getpostman.com';
+    this.workspaceId = process.env.POSTMAN_WORKSPACE_ID;
+    
+    if (!this.apiKey) {
+      console.warn('POSTMAN_API_KEY not found in environment variables');
+    }
+    
+    this.apiClient = axios.create({
+      baseURL: this.baseURL,
+      headers: {
+        'X-API-Key': this.apiKey,
+        'Content-Type': 'application/json'
+      }
+    });
+  }
+
+  // Postman API Client Methods
+  async getWorkspaces() {
+    try {
+      const response = await this.apiClient.get('/workspaces');
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async getCollections(workspaceId = this.workspaceId) {
+    try {
+      const response = await this.apiClient.get('/collections', {
+        params: { workspace: workspaceId }
+      });
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async getCollection(collectionId) {
+    try {
+      const response = await this.apiClient.get(`/collections/${collectionId}`);
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async createCollection(collectionData, workspaceId = this.workspaceId) {
+    try {
+      const response = await this.apiClient.post('/collections', {
+        collection: collectionData,
+        workspace: workspaceId
+      });
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async updateCollection(collectionId, collectionData) {
+    try {
+      const response = await this.apiClient.put(`/collections/${collectionId}`, {
+        collection: collectionData
+      });
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async deleteCollection(collectionId) {
+    try {
+      const response = await this.apiClient.delete(`/collections/${collectionId}`);
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async getEnvironments(workspaceId = this.workspaceId) {
+    try {
+      const response = await this.apiClient.get('/environments', {
+        params: { workspace: workspaceId }
+      });
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async getEnvironment(environmentId) {
+    try {
+      const response = await this.apiClient.get(`/environments/${environmentId}`);
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async createEnvironment(environmentData, workspaceId = this.workspaceId) {
+    try {
+      const response = await this.apiClient.post('/environments', {
+        environment: environmentData,
+        workspace: workspaceId
+      });
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async updateEnvironment(environmentId, environmentData) {
+    try {
+      const response = await this.apiClient.put(`/environments/${environmentId}`, {
+        environment: environmentData
+      });
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async deleteEnvironment(environmentId) {
+    try {
+      const response = await this.apiClient.delete(`/environments/${environmentId}`);
+      return { success: true, data: response.data };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async syncCollectionToFile(collectionId, outputPath) {
+    try {
+      const collectionResult = await this.getCollection(collectionId);
+      if (!collectionResult.success) {
+        return collectionResult;
+      }
+
+      await fs.writeFile(outputPath, JSON.stringify(collectionResult.data.collection, null, 2));
+      return { 
+        success: true, 
+        message: `Collection synced to ${outputPath}`,
+        collection: collectionResult.data.collection 
+      };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  async syncEnvironmentToFile(environmentId, outputPath) {
+    try {
+      const environmentResult = await this.getEnvironment(environmentId);
+      if (!environmentResult.success) {
+        return environmentResult;
+      }
+
+      await fs.writeFile(outputPath, JSON.stringify(environmentResult.data.environment, null, 2));
+      return { 
+        success: true, 
+        message: `Environment synced to ${outputPath}`,
+        environment: environmentResult.data.environment 
+      };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  // Newman Execution Methods (existing functionality)
   static async runCollection(collectionPath, environmentPath, options = {}) {
     const {
       reporter = "cli,html,junitfull",

@@ -101,6 +101,28 @@ services:
       --reporter-html-export /etc/newman/reports/newman-report.html
       --reporter-junitfull-export /etc/newman/reports/newman-report.xml
 
+  mcp-server:
+    build:
+      context: ./
+      dockerfile: docker/Dockerfile.mcp
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./collections:/app/collections
+      - ./environments:/app/environments
+      - ./reports:/app/reports
+      - ./utils:/app/utils
+    environment:
+      - NODE_ENV=production
+      - MCP_SERVER_PORT=3001
+      - MCP_SERVER_HOST=0.0.0.0
+      - POSTMAN_API_KEY=${POSTMAN_API_KEY}
+      - POSTMAN_WORKSPACE_ID=${POSTMAN_WORKSPACE_ID}
+    networks:
+      - test-network
+    profiles:
+      - mcp
+
 volumes:
   postgres-data:
 
