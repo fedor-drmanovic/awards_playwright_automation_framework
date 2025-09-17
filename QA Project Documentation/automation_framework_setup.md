@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- IntelliJ IDEA (Community or Ultimate)
+- VS Code
 - Docker Desktop
 - Node.js (v18+)
 - Git
@@ -615,7 +615,7 @@ Create custom IntelliJ external tools:
 
 ## Prerequisites
 
-- IntelliJ IDEA (Community or Ultimate)
+- VS Code
 - Docker Desktop
 - Node.js (v18+)
 - Git
@@ -1230,7 +1230,7 @@ Create custom IntelliJ external tools:
 
 ## Prerequisites
 
-- IntelliJ IDEA (Community or Ultimate)
+- VS Code
 - Docker Desktop
 - Node.js (v18+)
 - Git
