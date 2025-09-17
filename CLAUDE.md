@@ -2,9 +2,19 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+#Standard Workflow
+1.First think through the problem, read the codebase for relevant files, and write a plan to todo.md.
+2.The plan should have a list of todo items that you can check off as you complete them
+3.Before you begin working, check in with me and I will verify the plan.
+4.Then, begin working on the todo items, marking them as complete as you go.
+5.Please every step of the way just give me a high level explanation of what changes you made
+6.Make every task and code change you do as simple as possible. We want to avoid making any massive or complex changes. Every change should impact as little code as possible. Everything is about simplicity.
+7.Finally, add a review section to the todo.md file with a summary of the changes you made and any other relevant information.
+
 ## Core Commands
 
 ### Testing Commands
+
 ```bash
 # Run all Playwright tests
 npm test
@@ -37,6 +47,7 @@ npm run test:debug tests/e2e/login.spec.js
 ```
 
 ### Postman/Newman Commands
+
 ```bash
 # Run Postman collection with development environment
 npm run test:postman
@@ -50,6 +61,7 @@ npm run test:postman:all
 ```
 
 ### Docker Commands
+
 ```bash
 # Start Docker environment
 npm run docker:up
@@ -68,6 +80,7 @@ npm run docker:clean
 ```
 
 ### Jira Integration Commands
+
 ```bash
 # Create bug from test failure
 npm run jira:create:bug
@@ -86,6 +99,7 @@ npm run jira:link:test-reports
 ```
 
 ### Lint and Format
+
 ```bash
 # Run ESLint
 npm run lint
@@ -101,9 +115,11 @@ npm run clean:all  # Also cleans Docker
 ## Architecture Overview
 
 ### Test Framework Structure
+
 This is a comprehensive test automation framework integrating Playwright, Postman/Newman, and Jira for Windows environments.
 
 **Key Components:**
+
 - **Playwright Tests**: E2E and API testing with multiple browser support
 - **Page Object Model**: Base page class with common utilities in `pages/`
 - **Postman Integration**: API testing via Newman with environment management
@@ -112,6 +128,7 @@ This is a comprehensive test automation framework integrating Playwright, Postma
 - **CI/CD Pipelines**: Azure DevOps and GitHub Actions workflows
 
 ### Directory Structure
+
 - `tests/` - Test specifications
   - `api/` - API test specs using Playwright's request context
   - `e2e/` - End-to-end UI test specs
@@ -130,12 +147,14 @@ This is a comprehensive test automation framework integrating Playwright, Postma
 - `docker/` - Docker configurations and test environment
 
 ### Configuration Files
+
 - `playwright.config.js` - Main Playwright configuration with browser projects
 - `config/jira.config.json` - Jira integration settings
 - `.env` - Environment variables (BASE_URL, JIRA credentials)
 - `docker-compose.yml` - Docker services configuration
 
 ### Test Execution Flow
+
 1. Tests use Page Object Model for UI interactions
 2. API tests use Playwright's request context or Newman for Postman collections
 3. Test failures automatically create Jira bugs with screenshots/videos
@@ -143,12 +162,15 @@ This is a comprehensive test automation framework integrating Playwright, Postma
 5. Docker environment provides isolated test execution
 
 ### CI/CD Integration
+
 - **Azure Pipelines** (`azure-pipelines.yml`): Windows-optimized pipeline with matrix strategy for browsers
 - **GitHub Actions** (`.github/workflows/complete-testing.yml`): Parallel browser testing with artifact uploads
 - Both pipelines include Jira integration for automated reporting
 
 ### Key Environment Variables
+
 Required in `.env` file:
+
 - `BASE_URL` - Application under test URL
 - `JIRA_HOST` - Jira instance hostname
 - `JIRA_USERNAME` - Jira username
@@ -157,6 +179,7 @@ Required in `.env` file:
 - `NODE_ENV` - Environment (test/development/production)
 
 ### Reporting
+
 - **Playwright HTML Report**: `playwright-report/index.html`
 - **Allure Reports**: Configured via `allure-playwright` reporter
 - **JSON Results**: `reports/test-results.json`
@@ -164,18 +187,22 @@ Required in `.env` file:
 - **Jira Reports**: Automatic test execution reports in Jira
 
 ### Windows-Specific Considerations
+
 - All paths use Windows path resolution (`path.resolve()`)
 - PowerShell scripts for Windows setup (`scripts/windows-setup.ps1`)
 - Docker Compose uses explicit volume bindings for Windows compatibility
 - CI/CD pipelines use Windows runners with PowerShell tasks
 
 ### Test Data Management
+
 - Test data is managed via `utils/testData.js`
 - Environment-specific data in Postman environment files
 - Credentials and sensitive data via environment variables
 
 ### Jira Workflow Automation
+
 The framework includes sophisticated Jira integration:
+
 - Automatic bug creation from test failures with attachments
 - Test execution reports with comprehensive metrics
 - Issue status updates based on test results
@@ -183,7 +210,9 @@ The framework includes sophisticated Jira integration:
 - JQL search capabilities for issue management
 
 ### Docker Environment
+
 Docker Compose orchestrates:
+
 - `test-app`: Application under test
 - `postgres`: Database service
 - `redis`: Cache service
