@@ -51,6 +51,7 @@
     "setup:postman": "node scripts/setup-postman-collections.js",
     "setup:jira": "node scripts/setup-jira-integration.js",
     "setup:complete": "npm run setup:dependencies && npm run setup:postman && npm run setup:jira",
+    "code-commit": "powershell -ExecutionPolicy Bypass -File scripts/code-commit.ps1 -CommitMessage",
     "lint": "eslint tests/ pages/ utils/",
     "format": "prettier --write tests/ pages/ utils/",
     "clean": "rimraf test-results/ playwright-report/ reports/",
