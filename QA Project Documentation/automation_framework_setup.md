@@ -1,4 +1,4 @@
-# Complete Test Automation Framework Setup with Claude Code, IntelliJ, Playwright & Docker
+# Complete Test Automation Framework Setup with Claude Code, VS Code, Playwright & Docker
 
 ## Prerequisites
 
@@ -296,35 +296,49 @@ COPY . .
 CMD ["npx", "playwright", "test"]
 ```
 
-## Phase 5: IntelliJ IDEA Integration
+## Phase 5: VS Code Integration
 
-### 5.1 Create IntelliJ Project Configuration
+### 5.1 Create VS Code Project Configuration
 
-1. **Open IntelliJ IDEA**
-2. **Import Project**: File → Open → Select your project directory
-3. **Configure Node.js**: File → Settings → Languages & Frameworks → Node.js
-4. **Install Plugins**:
-   - Playwright Test Runner
+1. **Open VS Code**
+2. **Open Project**: File → Open Folder → Select your project directory
+3. **Install Extensions**:
+   - Playwright Test for VSCode
    - Docker
    - Claude Code (if available)
+   - JavaScript/TypeScript support (built-in)
 
-### 5.2 Configure Run Configurations
+### 5.2 Configure VS Code Settings
 
-**Playwright Test Configuration:**
-```xml
-<!-- .idea/runConfigurations/Playwright_Tests.xml -->
-<component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Playwright Tests" type="js.build_tools.npm" nameIsGenerated="true">
-    <package-json value="$PROJECT_DIR$/package.json" />
-    <command value="run" />
-    <scripts>
-      <script value="test" />
-    </scripts>
-    <node-interpreter value="project" />
-    <envs />
-    <method v="2" />
-  </configuration>
-</component>
+**VS Code Settings (.vscode/settings.json):**
+```json
+{
+  "playwright.reuseBrowser": true,
+  "playwright.showTrace": true,
+  "files.associations": {
+    "*.spec.js": "javascript"
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "javascript.preferences.includePackageJsonAutoImports": "auto"
+}
+```
+
+**VS Code Launch Configuration (.vscode/launch.json):**
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Playwright Tests",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/.bin/playwright",
+      "args": ["test", "--debug"],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    }
+  ]
+}
 ```
 
 ### 5.3 Add NPM Scripts
@@ -603,15 +617,49 @@ claude-code analyze tests/ --generate-pages
 claude-code optimize tests/ --suggestions
 ```
 
-### 10.2 IntelliJ Integration Commands
+### 10.2 VS Code Integration Commands
 
-Create custom IntelliJ external tools:
-- **Tools → External Tools → Add**
+Create VS Code tasks for Claude integration in `.vscode/tasks.json`:
+```json
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Claude Generate Test",
+      "type": "shell",
+      "command": "claude",
+      "args": ["generate playwright test for ${input:testPrompt}"],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Claude Review Code",
+      "type": "shell",
+      "command": "claude",
+      "args": ["review this file: ${file}"],
+      "group": "build"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "testPrompt",
+      "description": "What test do you want to generate?",
+      "default": "login flow",
+      "type": "promptString"
+    }
+  ]
+}
+```
 
 **Claude Generate Test:**
 - Program: `claude`
 - Arguments: `"generate playwright test for $Prompt$"`
-- Working Directory: `$ProjectFileDir# Complete Test Automation Framework Setup with Claude Code, IntelliJ, Playwright & Docker
+- Working Directory: `$ProjectFileDir# Complete Test Automation Framework Setup with Claude Code, VS Code, Playwright & Docker
 
 ## Prerequisites
 
@@ -909,35 +957,49 @@ COPY . .
 CMD ["npx", "playwright", "test"]
 ```
 
-## Phase 5: IntelliJ IDEA Integration
+## Phase 5: VS Code Integration
 
-### 5.1 Create IntelliJ Project Configuration
+### 5.1 Create VS Code Project Configuration
 
-1. **Open IntelliJ IDEA**
-2. **Import Project**: File → Open → Select your project directory
-3. **Configure Node.js**: File → Settings → Languages & Frameworks → Node.js
-4. **Install Plugins**:
-   - Playwright Test Runner
+1. **Open VS Code**
+2. **Open Project**: File → Open Folder → Select your project directory
+3. **Install Extensions**:
+   - Playwright Test for VSCode
    - Docker
    - Claude Code (if available)
+   - JavaScript/TypeScript support (built-in)
 
-### 5.2 Configure Run Configurations
+### 5.2 Configure VS Code Settings
 
-**Playwright Test Configuration:**
-```xml
-<!-- .idea/runConfigurations/Playwright_Tests.xml -->
-<component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Playwright Tests" type="js.build_tools.npm" nameIsGenerated="true">
-    <package-json value="$PROJECT_DIR$/package.json" />
-    <command value="run" />
-    <scripts>
-      <script value="test" />
-    </scripts>
-    <node-interpreter value="project" />
-    <envs />
-    <method v="2" />
-  </configuration>
-</component>
+**VS Code Settings (.vscode/settings.json):**
+```json
+{
+  "playwright.reuseBrowser": true,
+  "playwright.showTrace": true,
+  "files.associations": {
+    "*.spec.js": "javascript"
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "javascript.preferences.includePackageJsonAutoImports": "auto"
+}
+```
+
+**VS Code Launch Configuration (.vscode/launch.json):**
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Playwright Tests",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/.bin/playwright",
+      "args": ["test", "--debug"],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    }
+  ]
+}
 ```
 
 ### 5.3 Add NPM Scripts
@@ -1216,17 +1278,51 @@ claude-code analyze tests/ --generate-pages
 claude-code optimize tests/ --suggestions
 ```
 
-### 10.2 IntelliJ Integration Commands
+### 10.2 VS Code Integration Commands
 
-Create custom IntelliJ external tools:
-- **Tools → External Tools → Add**
+Create VS Code tasks for Claude integration in `.vscode/tasks.json`:
+```json
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Claude Generate Test",
+      "type": "shell",
+      "command": "claude",
+      "args": ["generate playwright test for ${input:testPrompt}"],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Claude Review Code",
+      "type": "shell",
+      "command": "claude",
+      "args": ["review this file: ${file}"],
+      "group": "build"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "testPrompt",
+      "description": "What test do you want to generate?",
+      "default": "login flow",
+      "type": "promptString"
+    }
+  ]
+}
+```
 
 
 
 **Claude Review Code:**
 - Program: `claude`  
 - Arguments: `"review this file: $FilePath$"`
-- Working Directory: `$ProjectFileDir# Complete Test Automation Framework Setup with Claude Code, IntelliJ, Playwright & Docker
+- Working Directory: `$ProjectFileDir# Complete Test Automation Framework Setup with Claude Code, VS Code, Playwright & Docker
 
 ## Prerequisites
 
@@ -1524,35 +1620,49 @@ COPY . .
 CMD ["npx", "playwright", "test"]
 ```
 
-## Phase 5: IntelliJ IDEA Integration
+## Phase 5: VS Code Integration
 
-### 5.1 Create IntelliJ Project Configuration
+### 5.1 Create VS Code Project Configuration
 
-1. **Open IntelliJ IDEA**
-2. **Import Project**: File → Open → Select your project directory
-3. **Configure Node.js**: File → Settings → Languages & Frameworks → Node.js
-4. **Install Plugins**:
-   - Playwright Test Runner
+1. **Open VS Code**
+2. **Open Project**: File → Open Folder → Select your project directory
+3. **Install Extensions**:
+   - Playwright Test for VSCode
    - Docker
    - Claude Code (if available)
+   - JavaScript/TypeScript support (built-in)
 
-### 5.2 Configure Run Configurations
+### 5.2 Configure VS Code Settings
 
-**Playwright Test Configuration:**
-```xml
-<!-- .idea/runConfigurations/Playwright_Tests.xml -->
-<component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Playwright Tests" type="js.build_tools.npm" nameIsGenerated="true">
-    <package-json value="$PROJECT_DIR$/package.json" />
-    <command value="run" />
-    <scripts>
-      <script value="test" />
-    </scripts>
-    <node-interpreter value="project" />
-    <envs />
-    <method v="2" />
-  </configuration>
-</component>
+**VS Code Settings (.vscode/settings.json):**
+```json
+{
+  "playwright.reuseBrowser": true,
+  "playwright.showTrace": true,
+  "files.associations": {
+    "*.spec.js": "javascript"
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "javascript.preferences.includePackageJsonAutoImports": "auto"
+}
+```
+
+**VS Code Launch Configuration (.vscode/launch.json):**
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Playwright Tests",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/.bin/playwright",
+      "args": ["test", "--debug"],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    }
+  ]
+}
 ```
 
 ### 5.3 Add NPM Scripts
@@ -1831,10 +1941,44 @@ claude-code analyze tests/ --generate-pages
 claude-code optimize tests/ --suggestions
 ```
 
-### 10.2 IntelliJ Integration Commands
+### 10.2 VS Code Integration Commands
 
-Create custom IntelliJ external tools:
-- **Tools → External Tools → Add**
+Create VS Code tasks for Claude integration in `.vscode/tasks.json`:
+```json
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Claude Generate Test",
+      "type": "shell",
+      "command": "claude",
+      "args": ["generate playwright test for ${input:testPrompt}"],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Claude Review Code",
+      "type": "shell",
+      "command": "claude",
+      "args": ["review this file: ${file}"],
+      "group": "build"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "testPrompt",
+      "description": "What test do you want to generate?",
+      "default": "login flow",
+      "type": "promptString"
+    }
+  ]
+}
+```
 
 
 
@@ -1921,7 +2065,7 @@ npm run docker:down
 ## Usage Summary
 
 1. **Setup**: Follow phases 1-6 for initial setup
-2. **Development**: Use IntelliJ for coding, Claude Code for AI assistance
+2. **Development**: Use VS Code for coding, Claude Code for AI assistance
 3. **Testing**: Run tests locally or in Docker containers
 4. **Maintenance**: Use Claude Code to generate and optimize tests
 5. **CI/CD**: Automated testing with GitHub Actions
