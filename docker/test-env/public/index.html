@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test Application - Awards & Grants</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Test Application</h1>
+    <div class="status">
+      <strong>Status:</strong> Application is running
+      <br><strong>Environment:</strong> <span id="environment">test</span>
+      <br><strong>Version:</strong> 1.0.0
+    </div>
+    
+    <h2>Login Test</h2>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Username" data-testid="username" required>
+      <input type="password" id="password" placeholder="Password" data-testid="password" required>
+      <button type="submit" id="loginBtn" data-testid="login-button">Login</button>
+    </form>
+    <div id="result"></div>
+    
+    <h2>API Endpoints</h2>
+    <ul>
+      <li><a href="/health">/health</a> - Health check</li>
+      <li><a href="/api/status">/api/status</a> - API status</li>
+      <li><a href="/api/test">/api/test</a> - Test endpoint</li>
+    </ul>
+    
+    <footer>
+      <p><a href="/terms" id="terms-link">Terms of Use</a></p>
+    </footer>
+  </div>
+  
+  <script src="/app.js"></script>
+</body>
+</html>
