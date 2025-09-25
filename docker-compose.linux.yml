@@ -1,0 +1,122 @@
+# Docker Compose for Linux Containers - Awards & Grants Portal
+
+services:
+  awards-grants-app:
+    build:
+      context: .
+      dockerfile: docker/awards-grants-app/Dockerfile.app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://awards:awards@postgres:5432/awards_db
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET:-awards-grants-secret-change-in-production}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - awards-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=awards
+      - POSTGRES_PASSWORD=awards
+      - POSTGRES_DB=awards_db
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - awards-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U awards -d awards_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-}
+    volumes:
+      - redis-data:/data
+    networks:
+      - awards-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+  playwright-runner:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.playwright
+    volumes:
+      - ./tests:/app/tests:ro
+      - ./reports:/app/reports
+      - ./config:/app/config:ro
+      - ./playwright.config.js:/app/playwright.config.js:ro
+    environment:
+      - BASE_URL=http://awards-grants-app:3000
+      - CI=true
+      - PWTEST_SKIP_TEST_OUTPUT=1
+    depends_on:
+      awards-grants-app:
+        condition: service_healthy
+    networks:
+      - awards-network
+    profiles:
+      - test
+
+  newman-runner:
+    image: postman/newman:alpine
+    volumes:
+      - ./collections:/etc/newman/collections:ro
+      - ./environments:/etc/newman/environments:ro
+      - ./reports/postman:/etc/newman/reports
+    environment:
+      - BASE_URL=http://awards-grants-app:3000
+    depends_on:
+      awards-grants-app:
+        condition: service_healthy
+    networks:
+      - awards-network
+    profiles:
+      - test
+    command: >
+      newman run /etc/newman/collections/auth-api.postman_collection.json
+      -e /etc/newman/environments/testing.postman_environment.json
+      -r cli,html,junitfull
+      --reporter-html-export /etc/newman/reports/newman-report.html
+      --reporter-junitfull-export /etc/newman/reports/newman-report.xml
+
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+
+networks:
+  awards-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

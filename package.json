@@ -1,7 +1,6 @@
 {
   "name": "awards_playwright-automation-framework",
   "version": "1.0.0",
-  "type": "module",
   "description": "Complete test automation framework with Playwright, Postman, and Jira integration",
   "scripts": {
     "test": "playwright test",
@@ -35,7 +34,7 @@
     "docker:logs": "docker-compose logs -f",
     "docker:clean": "docker-compose down -v --remove-orphans && docker system prune -f",
     "docker:rebuild": "docker-compose down && docker-compose build --no-cache && docker-compose up -d",
-    "docker:start": "docker-compose up -d test-app postgres redis",
+    "docker:start": "docker-compose up -d awards-grants-app postgres redis",
     "docker:test": "docker-compose --profile test run --rm playwright-runner",
     "docker:test:api": "docker-compose --profile test run --rm newman-runner",
     "docker:status": "docker-compose ps",
@@ -60,14 +59,23 @@
   "dependencies": {
     "@playwright/test": "^1.40.0",
     "axios": "^1.6.0",
+    "bcryptjs": "^2.4.3",
     "chalk": "^5.6.2",
+    "cors": "^2.8.5",
     "dotenv": "^16.0.3",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "express-validator": "^7.0.1",
     "form-data": "^4.0.0",
+    "helmet": "^7.1.0",
     "jira-client": "^8.2.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5",
     "newman": "^5.3.2",
     "newman-reporter-html": "^1.0.5",
     "newman-reporter-junitfull": "^1.0.4",
-    "playwright": "^1.40.0"
+    "playwright": "^1.40.0",
+    "uuid": "^9.0.1"
   },
   "devDependencies": {
     "allure-playwright": "^2.9.2",

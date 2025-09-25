@@ -1,40 +1,47 @@
 # Main Docker Compose file for Test Automation Framework
-version: "3.8"
 
 services:
-  test-app:
+  awards-grants-app:
     build:
       context: ./
-      dockerfile: docker/test-env/Dockerfile.app
+      dockerfile: docker/awards-grants-app/Dockerfile.app
     ports:
       - "3000:3000"
     environment:
-      - NODE_ENV=test
-      - DATABASE_URL=postgresql://test:test@postgres:5432/testdb
+      - NODE_ENV=production
+      - DATABASE_URL=mysql://root:rootpassword@mysql:3306/iadr_awards_docker
       - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=awards-grants-secret-change-in-production
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_started
     networks:
       - test-network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
-  postgres:
-    image: postgres:15
+  mysql:
+    image: mysql:8.0
     environment:
-      - POSTGRES_USER=test
-      - POSTGRES_PASSWORD=test
-      - POSTGRES_DB=testdb
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=iadr_awards_docker
+      - MYSQL_USER=awards
+      - MYSQL_PASSWORD=awards
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - mysql-data:/var/lib/mysql
     networks:
       - test-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U test -d testdb"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -58,15 +65,23 @@ services:
       context: ./
       dockerfile: docker/Dockerfile.playwright
     volumes:
-      - ./tests:/app/tests
-      - ./reports:/app/reports
-      - ./config:/app/config
-      - ./playwright.config.js:/app/playwright.config.js
+      - type: bind
+        source: ./tests
+        target: /app/tests
+      - type: bind
+        source: ./reports
+        target: /app/reports
+      - type: bind
+        source: ./config
+        target: /app/config
+      - type: bind
+        source: ./playwright.config.js
+        target: /app/playwright.config.js
     environment:
-      - BASE_URL=http://test-app:3000
+      - BASE_URL=http://awards-grants-app:3000
       - CI=true
     depends_on:
-      test-app:
+      awards-grants-app:
         condition: service_healthy
     networks:
       - test-network
@@ -86,9 +101,9 @@ services:
         source: ./reports/postman
         target: /etc/newman/reports
     environment:
-      - BASE_URL=http://test-app:3000
+      - BASE_URL=http://awards-grants-app:3000
     depends_on:
-      test-app:
+      awards-grants-app:
         condition: service_healthy
     networks:
       - test-network
@@ -108,10 +123,18 @@ services:
     ports:
       - "3001:3001"
     volumes:
-      - ./collections:/app/collections
-      - ./environments:/app/environments
-      - ./reports:/app/reports
-      - ./utils:/app/utils
+      - type: bind
+        source: ./collections
+        target: /app/collections
+      - type: bind
+        source: ./environments
+        target: /app/environments
+      - type: bind
+        source: ./reports
+        target: /app/reports
+      - type: bind
+        source: ./utils
+        target: /app/utils
     environment:
       - NODE_ENV=production
       - MCP_SERVER_PORT=3001
@@ -124,7 +147,7 @@ services:
       - mcp
 
 volumes:
-  postgres-data:
+  mysql-data:
 
 networks:
   test-network:

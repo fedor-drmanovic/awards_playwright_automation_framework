@@ -1,8 +1,8 @@
-# Complete Test Automation Framework Setup with Claude Code, VS Code, Playwright & Docker
+# Complete Test Automation Framework Setup with Claude Code, IntelliJ, Playwright & Docker
 
 ## Prerequisites
 
-- VS Code
+- IntelliJ IDEA (Community or Ultimate)
 - Docker Desktop
 - Node.js (v18+)
 - Git
@@ -13,6 +13,7 @@
 ### 1.1 Install Claude Code CLI
 
 **Method 1: Native Installer (Recommended)**
+
 ```bash
 # For macOS/Linux
 curl -fsSL https://claude.ai/install.sh | bash
@@ -25,6 +26,7 @@ claude --version
 ```
 
 **Method 2: NPM Installation**
+
 ```bash
 # Install Claude Code globally via npm
 npm install -g @anthropic-ai/claude-code
@@ -34,6 +36,7 @@ claude --version
 ```
 
 **Method 3: Local Project Installation**
+
 ```bash
 # Install locally in your project
 npm install --save-dev @anthropic-ai/claude-code
@@ -47,6 +50,7 @@ npx claude --version
 After installation, you need to authenticate. You have two options:
 
 **Option A: Claude Pro/Max Subscription**
+
 ```bash
 # Start Claude Code and authenticate with your Claude account
 claude
@@ -56,6 +60,7 @@ claude
 ```
 
 **Option B: Anthropic Console (API)**
+
 ```bash
 # If using Anthropic Console/API
 claude
@@ -66,6 +71,7 @@ claude
 ```
 
 **Verify your setup:**
+
 ```bash
 # Check if authentication worked
 claude doctor
@@ -133,49 +139,49 @@ npx playwright install
 
 ```javascript
 // playwright.config.js
-import { defineConfig, devices } from '@playwright/test';
-import * as dotenv from 'dotenv';
+import { defineConfig, devices } from "@playwright/test";
+import * as dotenv from "dotenv";
 
 dotenv.config();
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: "./tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: [
-    ['html'],
-    ['json', { outputFile: 'reports/test-results.json' }],
-    ['allure-playwright']
+    ["html"],
+    ["json", { outputFile: "reports/test-results.json" }],
+    ["allure-playwright"],
   ],
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    baseURL: process.env.BASE_URL || "http://localhost:3000",
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
     },
     {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
     },
     {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
     },
     {
-      name: 'mobile-chrome',
-      use: { ...devices['Pixel 5'] },
+      name: "mobile-chrome",
+      use: { ...devices["Pixel 5"] },
     },
   ],
   webServer: {
-    command: 'docker-compose up test-app',
-    url: 'http://localhost:3000',
+    command: "docker-compose up test-app",
+    url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
   },
 });
@@ -187,7 +193,7 @@ export default defineConfig({
 
 ```yaml
 # docker-compose.yml
-version: '3.8'
+version: "3.8"
 
 services:
   test-app:
@@ -296,49 +302,36 @@ COPY . .
 CMD ["npx", "playwright", "test"]
 ```
 
-## Phase 5: VS Code Integration
+## Phase 5: IntelliJ IDEA Integration
 
-### 5.1 Create VS Code Project Configuration
+### 5.1 Create IntelliJ Project Configuration
 
-1. **Open VS Code**
-2. **Open Project**: File → Open Folder → Select your project directory
-3. **Install Extensions**:
-   - Playwright Test for VSCode
+1. **Open IntelliJ IDEA**
+2. **Import Project**: File → Open → Select your project directory
+3. **Configure Node.js**: File → Settings → Languages & Frameworks → Node.js
+4. **Install Plugins**:
+   - Playwright Test Runner
    - Docker
    - Claude Code (if available)
-   - JavaScript/TypeScript support (built-in)
 
-### 5.2 Configure VS Code Settings
+### 5.2 Configure Run Configurations
 
-**VS Code Settings (.vscode/settings.json):**
-```json
-{
-  "playwright.reuseBrowser": true,
-  "playwright.showTrace": true,
-  "files.associations": {
-    "*.spec.js": "javascript"
-  },
-  "terminal.integrated.defaultProfile.windows": "PowerShell",
-  "javascript.preferences.includePackageJsonAutoImports": "auto"
-}
-```
+**Playwright Test Configuration:**
 
-**VS Code Launch Configuration (.vscode/launch.json):**
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Debug Playwright Tests",
-      "type": "node",
-      "request": "launch",
-      "program": "${workspaceFolder}/node_modules/.bin/playwright",
-      "args": ["test", "--debug"],
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen"
-    }
-  ]
-}
+```xml
+<!-- .idea/runConfigurations/Playwright_Tests.xml -->
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Playwright Tests" type="js.build_tools.npm" nameIsGenerated="true">
+    <package-json value="$PROJECT_DIR$/package.json" />
+    <command value="run" />
+    <scripts>
+      <script value="test" />
+    </scripts>
+    <node-interpreter value="project" />
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>
 ```
 
 ### 5.3 Add NPM Scripts
@@ -419,7 +412,7 @@ claude
 
 # Inside Claude Code session, you can ask for:
 # - "Generate page object model for login page"
-# - "Create API test for authentication endpoint"  
+# - "Create API test for authentication endpoint"
 # - "Generate test data fixtures"
 # - "Review and optimize existing tests"
 ```
@@ -465,7 +458,7 @@ export class BasePage {
 
 ```javascript
 // pages/LoginPage.js
-import { BasePage } from './BasePage.js';
+import { BasePage } from "./BasePage.js";
 
 export class LoginPage extends BasePage {
   constructor(page) {
@@ -494,26 +487,26 @@ export class LoginPage extends BasePage {
 
 ```javascript
 // tests/e2e/login.spec.js
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../pages/LoginPage.js';
+import { test, expect } from "@playwright/test";
+import { LoginPage } from "../../pages/LoginPage.js";
 
-test.describe('Login Flow', () => {
+test.describe("Login Flow", () => {
   let loginPage;
 
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
-    await loginPage.goto('/login');
+    await loginPage.goto("/login");
   });
 
-  test('should login with valid credentials', async () => {
-    await loginPage.login('test@example.com', 'password123');
-    await expect(page).toHaveURL('/dashboard');
+  test("should login with valid credentials", async () => {
+    await loginPage.login("test@example.com", "password123");
+    await expect(page).toHaveURL("/dashboard");
   });
 
-  test('should show error with invalid credentials', async () => {
-    await loginPage.login('invalid@example.com', 'wrongpassword');
+  test("should show error with invalid credentials", async () => {
+    await loginPage.login("invalid@example.com", "wrongpassword");
     const error = await loginPage.getErrorMessage();
-    expect(error).toContain('Invalid credentials');
+    expect(error).toContain("Invalid credentials");
   });
 });
 ```
@@ -522,20 +515,20 @@ test.describe('Login Flow', () => {
 
 ```javascript
 // tests/api/auth.spec.js
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-test.describe('Authentication API', () => {
-  test('should authenticate user', async ({ request }) => {
-    const response = await request.post('/api/auth/login', {
+test.describe("Authentication API", () => {
+  test("should authenticate user", async ({ request }) => {
+    const response = await request.post("/api/auth/login", {
       data: {
-        email: 'test@example.com',
-        password: 'password123'
-      }
+        email: "test@example.com",
+        password: "password123",
+      },
     });
 
     expect(response.status()).toBe(200);
     const data = await response.json();
-    expect(data).toHaveProperty('token');
+    expect(data).toHaveProperty("token");
   });
 });
 ```
@@ -548,18 +541,15 @@ test.describe('Authentication API', () => {
 // utils/testData.js
 export const generateTestUser = () => ({
   email: `test-${Date.now()}@example.com`,
-  password: 'TestPassword123!',
-  firstName: 'Test',
-  lastName: 'User'
+  password: "TestPassword123!",
+  firstName: "Test",
+  lastName: "User",
 });
 
 export const loadFixture = async (filename) => {
-  const fs = await import('fs/promises');
-  const path = await import('path');
-  const data = await fs.readFile(
-    path.resolve('fixtures', filename), 
-    'utf8'
-  );
+  const fs = await import("fs/promises");
+  const path = await import("path");
+  const data = await fs.readFile(path.resolve("fixtures", filename), "utf8");
   return JSON.parse(data);
 };
 ```
@@ -568,29 +558,31 @@ export const loadFixture = async (filename) => {
 
 ```javascript
 // utils/dockerUtils.js
-import { exec } from 'child_process';
-import { promisify } from 'util';
+import { exec } from "child_process";
+import { promisify } from "util";
 
 const execAsync = promisify(exec);
 
 export class DockerUtils {
   static async startEnvironment() {
-    await execAsync('docker-compose up -d');
-    await this.waitForService('test-app', 3000);
+    await execAsync("docker-compose up -d");
+    await this.waitForService("test-app", 3000);
   }
 
   static async stopEnvironment() {
-    await execAsync('docker-compose down');
+    await execAsync("docker-compose down");
   }
 
   static async waitForService(serviceName, port, timeout = 30000) {
     const start = Date.now();
     while (Date.now() - start < timeout) {
       try {
-        await execAsync(`docker-compose exec ${serviceName} curl -f http://localhost:${port}/health`);
+        await execAsync(
+          `docker-compose exec ${serviceName} curl -f http://localhost:${port}/health`
+        );
         return true;
       } catch (error) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       }
     }
     throw new Error(`Service ${serviceName} did not start within ${timeout}ms`);
@@ -617,53 +609,21 @@ claude-code analyze tests/ --generate-pages
 claude-code optimize tests/ --suggestions
 ```
 
-### 10.2 VS Code Integration Commands
+### 10.2 IntelliJ Integration Commands
 
-Create VS Code tasks for Claude integration in `.vscode/tasks.json`:
-```json
-{
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "Claude Generate Test",
-      "type": "shell",
-      "command": "claude",
-      "args": ["generate playwright test for ${input:testPrompt}"],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Claude Review Code",
-      "type": "shell",
-      "command": "claude",
-      "args": ["review this file: ${file}"],
-      "group": "build"
-    }
-  ],
-  "inputs": [
-    {
-      "id": "testPrompt",
-      "description": "What test do you want to generate?",
-      "default": "login flow",
-      "type": "promptString"
-    }
-  ]
-}
-```
+Create custom IntelliJ external tools:
+
+- **Tools → External Tools → Add**
 
 **Claude Generate Test:**
+
 - Program: `claude`
 - Arguments: `"generate playwright test for $Prompt$"`
-- Working Directory: `$ProjectFileDir# Complete Test Automation Framework Setup with Claude Code, VS Code, Playwright & Docker
+- Working Directory: `$ProjectFileDir# Complete Test Automation Framework Setup with Claude Code, IntelliJ, Playwright & Docker
 
 ## Prerequisites
 
-- VS Code
+- IntelliJ IDEA (Community or Ultimate)
 - Docker Desktop
 - Node.js (v18+)
 - Git
@@ -674,6 +634,7 @@ Create VS Code tasks for Claude integration in `.vscode/tasks.json`:
 ### 1.1 Install Claude Code CLI
 
 **Method 1: Native Installer (Recommended)**
+
 ```bash
 # For macOS/Linux
 curl -fsSL https://claude.ai/install.sh | bash
@@ -686,6 +647,7 @@ claude --version
 ```
 
 **Method 2: NPM Installation**
+
 ```bash
 # Install Claude Code globally via npm
 npm install -g @anthropic-ai/claude-code
@@ -695,6 +657,7 @@ claude --version
 ```
 
 **Method 3: Local Project Installation**
+
 ```bash
 # Install locally in your project
 npm install --save-dev @anthropic-ai/claude-code
@@ -708,6 +671,7 @@ npx claude --version
 After installation, you need to authenticate. You have two options:
 
 **Option A: Claude Pro/Max Subscription**
+
 ```bash
 # Start Claude Code and authenticate with your Claude account
 claude
@@ -717,6 +681,7 @@ claude
 ```
 
 **Option B: Anthropic Console (API)**
+
 ```bash
 # If using Anthropic Console/API
 claude
@@ -727,6 +692,7 @@ claude
 ```
 
 **Verify your setup:**
+
 ```bash
 # Check if authentication worked
 claude doctor
@@ -794,49 +760,49 @@ npx playwright install
 
 ```javascript
 // playwright.config.js
-import { defineConfig, devices } from '@playwright/test';
-import * as dotenv from 'dotenv';
+import { defineConfig, devices } from "@playwright/test";
+import * as dotenv from "dotenv";
 
 dotenv.config();
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: "./tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: [
-    ['html'],
-    ['json', { outputFile: 'reports/test-results.json' }],
-    ['allure-playwright']
+    ["html"],
+    ["json", { outputFile: "reports/test-results.json" }],
+    ["allure-playwright"],
   ],
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    baseURL: process.env.BASE_URL || "http://localhost:3000",
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
     },
     {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
     },
     {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
     },
     {
-      name: 'mobile-chrome',
-      use: { ...devices['Pixel 5'] },
+      name: "mobile-chrome",
+      use: { ...devices["Pixel 5"] },
     },
   ],
   webServer: {
-    command: 'docker-compose up test-app',
-    url: 'http://localhost:3000',
+    command: "docker-compose up test-app",
+    url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
   },
 });
@@ -848,7 +814,7 @@ export default defineConfig({
 
 ```yaml
 # docker-compose.yml
-version: '3.8'
+version: "3.8"
 
 services:
   test-app:
@@ -957,49 +923,36 @@ COPY . .
 CMD ["npx", "playwright", "test"]
 ```
 
-## Phase 5: VS Code Integration
+## Phase 5: IntelliJ IDEA Integration
 
-### 5.1 Create VS Code Project Configuration
+### 5.1 Create IntelliJ Project Configuration
 
-1. **Open VS Code**
-2. **Open Project**: File → Open Folder → Select your project directory
-3. **Install Extensions**:
-   - Playwright Test for VSCode
+1. **Open IntelliJ IDEA**
+2. **Import Project**: File → Open → Select your project directory
+3. **Configure Node.js**: File → Settings → Languages & Frameworks → Node.js
+4. **Install Plugins**:
+   - Playwright Test Runner
    - Docker
    - Claude Code (if available)
-   - JavaScript/TypeScript support (built-in)
 
-### 5.2 Configure VS Code Settings
+### 5.2 Configure Run Configurations
 
-**VS Code Settings (.vscode/settings.json):**
-```json
-{
-  "playwright.reuseBrowser": true,
-  "playwright.showTrace": true,
-  "files.associations": {
-    "*.spec.js": "javascript"
-  },
-  "terminal.integrated.defaultProfile.windows": "PowerShell",
-  "javascript.preferences.includePackageJsonAutoImports": "auto"
-}
-```
+**Playwright Test Configuration:**
 
-**VS Code Launch Configuration (.vscode/launch.json):**
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Debug Playwright Tests",
-      "type": "node",
-      "request": "launch",
-      "program": "${workspaceFolder}/node_modules/.bin/playwright",
-      "args": ["test", "--debug"],
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen"
-    }
-  ]
-}
+```xml
+<!-- .idea/runConfigurations/Playwright_Tests.xml -->
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Playwright Tests" type="js.build_tools.npm" nameIsGenerated="true">
+    <package-json value="$PROJECT_DIR$/package.json" />
+    <command value="run" />
+    <scripts>
+      <script value="test" />
+    </scripts>
+    <node-interpreter value="project" />
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>
 ```
 
 ### 5.3 Add NPM Scripts
@@ -1080,7 +1033,7 @@ claude
 
 # Inside Claude Code session, you can ask for:
 # - "Generate page object model for login page"
-# - "Create API test for authentication endpoint"  
+# - "Create API test for authentication endpoint"
 # - "Generate test data fixtures"
 # - "Review and optimize existing tests"
 ```
@@ -1126,7 +1079,7 @@ export class BasePage {
 
 ```javascript
 // pages/LoginPage.js
-import { BasePage } from './BasePage.js';
+import { BasePage } from "./BasePage.js";
 
 export class LoginPage extends BasePage {
   constructor(page) {
@@ -1155,26 +1108,26 @@ export class LoginPage extends BasePage {
 
 ```javascript
 // tests/e2e/login.spec.js
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../pages/LoginPage.js';
+import { test, expect } from "@playwright/test";
+import { LoginPage } from "../../pages/LoginPage.js";
 
-test.describe('Login Flow', () => {
+test.describe("Login Flow", () => {
   let loginPage;
 
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
-    await loginPage.goto('/login');
+    await loginPage.goto("/login");
   });
 
-  test('should login with valid credentials', async () => {
-    await loginPage.login('test@example.com', 'password123');
-    await expect(page).toHaveURL('/dashboard');
+  test("should login with valid credentials", async () => {
+    await loginPage.login("test@example.com", "password123");
+    await expect(page).toHaveURL("/dashboard");
   });
 
-  test('should show error with invalid credentials', async () => {
-    await loginPage.login('invalid@example.com', 'wrongpassword');
+  test("should show error with invalid credentials", async () => {
+    await loginPage.login("invalid@example.com", "wrongpassword");
     const error = await loginPage.getErrorMessage();
-    expect(error).toContain('Invalid credentials');
+    expect(error).toContain("Invalid credentials");
   });
 });
 ```
@@ -1183,20 +1136,20 @@ test.describe('Login Flow', () => {
 
 ```javascript
 // tests/api/auth.spec.js
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-test.describe('Authentication API', () => {
-  test('should authenticate user', async ({ request }) => {
-    const response = await request.post('/api/auth/login', {
+test.describe("Authentication API", () => {
+  test("should authenticate user", async ({ request }) => {
+    const response = await request.post("/api/auth/login", {
       data: {
-        email: 'test@example.com',
-        password: 'password123'
-      }
+        email: "test@example.com",
+        password: "password123",
+      },
     });
 
     expect(response.status()).toBe(200);
     const data = await response.json();
-    expect(data).toHaveProperty('token');
+    expect(data).toHaveProperty("token");
   });
 });
 ```
@@ -1209,18 +1162,15 @@ test.describe('Authentication API', () => {
 // utils/testData.js
 export const generateTestUser = () => ({
   email: `test-${Date.now()}@example.com`,
-  password: 'TestPassword123!',
-  firstName: 'Test',
-  lastName: 'User'
+  password: "TestPassword123!",
+  firstName: "Test",
+  lastName: "User",
 });
 
 export const loadFixture = async (filename) => {
-  const fs = await import('fs/promises');
-  const path = await import('path');
-  const data = await fs.readFile(
-    path.resolve('fixtures', filename), 
-    'utf8'
-  );
+  const fs = await import("fs/promises");
+  const path = await import("path");
+  const data = await fs.readFile(path.resolve("fixtures", filename), "utf8");
   return JSON.parse(data);
 };
 ```
@@ -1229,29 +1179,31 @@ export const loadFixture = async (filename) => {
 
 ```javascript
 // utils/dockerUtils.js
-import { exec } from 'child_process';
-import { promisify } from 'util';
+import { exec } from "child_process";
+import { promisify } from "util";
 
 const execAsync = promisify(exec);
 
 export class DockerUtils {
   static async startEnvironment() {
-    await execAsync('docker-compose up -d');
-    await this.waitForService('test-app', 3000);
+    await execAsync("docker-compose up -d");
+    await this.waitForService("test-app", 3000);
   }
 
   static async stopEnvironment() {
-    await execAsync('docker-compose down');
+    await execAsync("docker-compose down");
   }
 
   static async waitForService(serviceName, port, timeout = 30000) {
     const start = Date.now();
     while (Date.now() - start < timeout) {
       try {
-        await execAsync(`docker-compose exec ${serviceName} curl -f http://localhost:${port}/health`);
+        await execAsync(
+          `docker-compose exec ${serviceName} curl -f http://localhost:${port}/health`
+        );
         return true;
       } catch (error) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       }
     }
     throw new Error(`Service ${serviceName} did not start within ${timeout}ms`);
@@ -1278,55 +1230,21 @@ claude-code analyze tests/ --generate-pages
 claude-code optimize tests/ --suggestions
 ```
 
-### 10.2 VS Code Integration Commands
+### 10.2 IntelliJ Integration Commands
 
-Create VS Code tasks for Claude integration in `.vscode/tasks.json`:
-```json
-{
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "Claude Generate Test",
-      "type": "shell",
-      "command": "claude",
-      "args": ["generate playwright test for ${input:testPrompt}"],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Claude Review Code",
-      "type": "shell",
-      "command": "claude",
-      "args": ["review this file: ${file}"],
-      "group": "build"
-    }
-  ],
-  "inputs": [
-    {
-      "id": "testPrompt",
-      "description": "What test do you want to generate?",
-      "default": "login flow",
-      "type": "promptString"
-    }
-  ]
-}
-```
+Create custom IntelliJ external tools:
 
-
+- **Tools → External Tools → Add**
 
 **Claude Review Code:**
-- Program: `claude`  
+
+- Program: `claude`
 - Arguments: `"review this file: $FilePath$"`
-- Working Directory: `$ProjectFileDir# Complete Test Automation Framework Setup with Claude Code, VS Code, Playwright & Docker
+- Working Directory: `$ProjectFileDir# Complete Test Automation Framework Setup with Claude Code, IntelliJ, Playwright & Docker
 
 ## Prerequisites
 
-- VS Code
+- IntelliJ IDEA (Community or Ultimate)
 - Docker Desktop
 - Node.js (v18+)
 - Git
@@ -1337,6 +1255,7 @@ Create VS Code tasks for Claude integration in `.vscode/tasks.json`:
 ### 1.1 Install Claude Code CLI
 
 **Method 1: Native Installer (Recommended)**
+
 ```bash
 # For macOS/Linux
 curl -fsSL https://claude.ai/install.sh | bash
@@ -1349,6 +1268,7 @@ claude --version
 ```
 
 **Method 2: NPM Installation**
+
 ```bash
 # Install Claude Code globally via npm
 npm install -g @anthropic-ai/claude-code
@@ -1358,6 +1278,7 @@ claude --version
 ```
 
 **Method 3: Local Project Installation**
+
 ```bash
 # Install locally in your project
 npm install --save-dev @anthropic-ai/claude-code
@@ -1371,6 +1292,7 @@ npx claude --version
 After installation, you need to authenticate. You have two options:
 
 **Option A: Claude Pro/Max Subscription**
+
 ```bash
 # Start Claude Code and authenticate with your Claude account
 claude
@@ -1380,6 +1302,7 @@ claude
 ```
 
 **Option B: Anthropic Console (API)**
+
 ```bash
 # If using Anthropic Console/API
 claude
@@ -1390,6 +1313,7 @@ claude
 ```
 
 **Verify your setup:**
+
 ```bash
 # Check if authentication worked
 claude doctor
@@ -1457,49 +1381,49 @@ npx playwright install
 
 ```javascript
 // playwright.config.js
-import { defineConfig, devices } from '@playwright/test';
-import * as dotenv from 'dotenv';
+import { defineConfig, devices } from "@playwright/test";
+import * as dotenv from "dotenv";
 
 dotenv.config();
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: "./tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: [
-    ['html'],
-    ['json', { outputFile: 'reports/test-results.json' }],
-    ['allure-playwright']
+    ["html"],
+    ["json", { outputFile: "reports/test-results.json" }],
+    ["allure-playwright"],
   ],
   use: {
-    baseURL: process.env.BASE_URL || 'http://localhost:3000',
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    baseURL: process.env.BASE_URL || "http://localhost:3000",
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
     },
     {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
     },
     {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
     },
     {
-      name: 'mobile-chrome',
-      use: { ...devices['Pixel 5'] },
+      name: "mobile-chrome",
+      use: { ...devices["Pixel 5"] },
     },
   ],
   webServer: {
-    command: 'docker-compose up test-app',
-    url: 'http://localhost:3000',
+    command: "docker-compose up test-app",
+    url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
   },
 });
@@ -1511,7 +1435,7 @@ export default defineConfig({
 
 ```yaml
 # docker-compose.yml
-version: '3.8'
+version: "3.8"
 
 services:
   test-app:
@@ -1620,49 +1544,36 @@ COPY . .
 CMD ["npx", "playwright", "test"]
 ```
 
-## Phase 5: VS Code Integration
+## Phase 5: IntelliJ IDEA Integration
 
-### 5.1 Create VS Code Project Configuration
+### 5.1 Create IntelliJ Project Configuration
 
-1. **Open VS Code**
-2. **Open Project**: File → Open Folder → Select your project directory
-3. **Install Extensions**:
-   - Playwright Test for VSCode
+1. **Open IntelliJ IDEA**
+2. **Import Project**: File → Open → Select your project directory
+3. **Configure Node.js**: File → Settings → Languages & Frameworks → Node.js
+4. **Install Plugins**:
+   - Playwright Test Runner
    - Docker
    - Claude Code (if available)
-   - JavaScript/TypeScript support (built-in)
 
-### 5.2 Configure VS Code Settings
+### 5.2 Configure Run Configurations
 
-**VS Code Settings (.vscode/settings.json):**
-```json
-{
-  "playwright.reuseBrowser": true,
-  "playwright.showTrace": true,
-  "files.associations": {
-    "*.spec.js": "javascript"
-  },
-  "terminal.integrated.defaultProfile.windows": "PowerShell",
-  "javascript.preferences.includePackageJsonAutoImports": "auto"
-}
-```
+**Playwright Test Configuration:**
 
-**VS Code Launch Configuration (.vscode/launch.json):**
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Debug Playwright Tests",
-      "type": "node",
-      "request": "launch",
-      "program": "${workspaceFolder}/node_modules/.bin/playwright",
-      "args": ["test", "--debug"],
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen"
-    }
-  ]
-}
+```xml
+<!-- .idea/runConfigurations/Playwright_Tests.xml -->
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Playwright Tests" type="js.build_tools.npm" nameIsGenerated="true">
+    <package-json value="$PROJECT_DIR$/package.json" />
+    <command value="run" />
+    <scripts>
+      <script value="test" />
+    </scripts>
+    <node-interpreter value="project" />
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>
 ```
 
 ### 5.3 Add NPM Scripts
@@ -1743,7 +1654,7 @@ claude
 
 # Inside Claude Code session, you can ask for:
 # - "Generate page object model for login page"
-# - "Create API test for authentication endpoint"  
+# - "Create API test for authentication endpoint"
 # - "Generate test data fixtures"
 # - "Review and optimize existing tests"
 ```
@@ -1789,7 +1700,7 @@ export class BasePage {
 
 ```javascript
 // pages/LoginPage.js
-import { BasePage } from './BasePage.js';
+import { BasePage } from "./BasePage.js";
 
 export class LoginPage extends BasePage {
   constructor(page) {
@@ -1818,26 +1729,26 @@ export class LoginPage extends BasePage {
 
 ```javascript
 // tests/e2e/login.spec.js
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../pages/LoginPage.js';
+import { test, expect } from "@playwright/test";
+import { LoginPage } from "../../pages/LoginPage.js";
 
-test.describe('Login Flow', () => {
+test.describe("Login Flow", () => {
   let loginPage;
 
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
-    await loginPage.goto('/login');
+    await loginPage.goto("/login");
   });
 
-  test('should login with valid credentials', async () => {
-    await loginPage.login('test@example.com', 'password123');
-    await expect(page).toHaveURL('/dashboard');
+  test("should login with valid credentials", async () => {
+    await loginPage.login("test@example.com", "password123");
+    await expect(page).toHaveURL("/dashboard");
   });
 
-  test('should show error with invalid credentials', async () => {
-    await loginPage.login('invalid@example.com', 'wrongpassword');
+  test("should show error with invalid credentials", async () => {
+    await loginPage.login("invalid@example.com", "wrongpassword");
     const error = await loginPage.getErrorMessage();
-    expect(error).toContain('Invalid credentials');
+    expect(error).toContain("Invalid credentials");
   });
 });
 ```
@@ -1846,20 +1757,20 @@ test.describe('Login Flow', () => {
 
 ```javascript
 // tests/api/auth.spec.js
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-test.describe('Authentication API', () => {
-  test('should authenticate user', async ({ request }) => {
-    const response = await request.post('/api/auth/login', {
+test.describe("Authentication API", () => {
+  test("should authenticate user", async ({ request }) => {
+    const response = await request.post("/api/auth/login", {
       data: {
-        email: 'test@example.com',
-        password: 'password123'
-      }
+        email: "test@example.com",
+        password: "password123",
+      },
     });
 
     expect(response.status()).toBe(200);
     const data = await response.json();
-    expect(data).toHaveProperty('token');
+    expect(data).toHaveProperty("token");
   });
 });
 ```
@@ -1872,18 +1783,15 @@ test.describe('Authentication API', () => {
 // utils/testData.js
 export const generateTestUser = () => ({
   email: `test-${Date.now()}@example.com`,
-  password: 'TestPassword123!',
-  firstName: 'Test',
-  lastName: 'User'
+  password: "TestPassword123!",
+  firstName: "Test",
+  lastName: "User",
 });
 
 export const loadFixture = async (filename) => {
-  const fs = await import('fs/promises');
-  const path = await import('path');
-  const data = await fs.readFile(
-    path.resolve('fixtures', filename), 
-    'utf8'
-  );
+  const fs = await import("fs/promises");
+  const path = await import("path");
+  const data = await fs.readFile(path.resolve("fixtures", filename), "utf8");
   return JSON.parse(data);
 };
 ```
@@ -1892,29 +1800,31 @@ export const loadFixture = async (filename) => {
 
 ```javascript
 // utils/dockerUtils.js
-import { exec } from 'child_process';
-import { promisify } from 'util';
+import { exec } from "child_process";
+import { promisify } from "util";
 
 const execAsync = promisify(exec);
 
 export class DockerUtils {
   static async startEnvironment() {
-    await execAsync('docker-compose up -d');
-    await this.waitForService('test-app', 3000);
+    await execAsync("docker-compose up -d");
+    await this.waitForService("test-app", 3000);
   }
 
   static async stopEnvironment() {
-    await execAsync('docker-compose down');
+    await execAsync("docker-compose down");
   }
 
   static async waitForService(serviceName, port, timeout = 30000) {
     const start = Date.now();
     while (Date.now() - start < timeout) {
       try {
-        await execAsync(`docker-compose exec ${serviceName} curl -f http://localhost:${port}/health`);
+        await execAsync(
+          `docker-compose exec ${serviceName} curl -f http://localhost:${port}/health`
+        );
         return true;
       } catch (error) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       }
     }
     throw new Error(`Service ${serviceName} did not start within ${timeout}ms`);
@@ -1941,46 +1851,11 @@ claude-code analyze tests/ --generate-pages
 claude-code optimize tests/ --suggestions
 ```
 
-### 10.2 VS Code Integration Commands
+### 10.2 IntelliJ Integration Commands
 
-Create VS Code tasks for Claude integration in `.vscode/tasks.json`:
-```json
-{
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "Claude Generate Test",
-      "type": "shell",
-      "command": "claude",
-      "args": ["generate playwright test for ${input:testPrompt}"],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Claude Review Code",
-      "type": "shell",
-      "command": "claude",
-      "args": ["review this file: ${file}"],
-      "group": "build"
-    }
-  ],
-  "inputs": [
-    {
-      "id": "testPrompt",
-      "description": "What test do you want to generate?",
-      "default": "login flow",
-      "type": "promptString"
-    }
-  ]
-}
-```
+Create custom IntelliJ external tools:
 
-
+- **Tools → External Tools → Add**
 
 ## Phase 11: CI/CD Integration
 
@@ -2000,29 +1875,29 @@ jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
-    
+
     steps:
-    - uses: actions/checkout@v4
-    
-    - uses: actions/setup-node@v4
-      with:
-        node-version: 18
-        
-    - name: Install dependencies
-      run: npm ci
-      
-    - name: Start test environment
-      run: docker-compose up -d
-      
-    - name: Run Playwright tests
-      run: npm run test
-      
-    - uses: actions/upload-artifact@v4
-      if: always()
-      with:
-        name: playwright-report
-        path: playwright-report/
-        retention-days: 30
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start test environment
+        run: docker-compose up -d
+
+      - name: Run Playwright tests
+        run: npm run test
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
 ```
 
 ## Phase 12: Execution Commands
@@ -2065,7 +1940,7 @@ npm run docker:down
 ## Usage Summary
 
 1. **Setup**: Follow phases 1-6 for initial setup
-2. **Development**: Use VS Code for coding, Claude Code for AI assistance
+2. **Development**: Use IntelliJ for coding, Claude Code for AI assistance
 3. **Testing**: Run tests locally or in Docker containers
 4. **Maintenance**: Use Claude Code to generate and optimize tests
 5. **CI/CD**: Automated testing with GitHub Actions

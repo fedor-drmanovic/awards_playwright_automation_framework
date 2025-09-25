@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awards & Grants Portal</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 Awards & Grants Portal</h1>
+            <nav id="navigation">
+                <div id="nav-logged-out">
+                    <button onclick="showLogin()" class="nav-btn">Login</button>
+                    <button onclick="showRegister()" class="nav-btn">Register</button>
+                </div>
+                <div id="nav-logged-in" style="display: none;">
+                    <span id="user-welcome"></span>
+                    <button onclick="showDashboard()" class="nav-btn">Dashboard</button>
+                    <button onclick="showAwards()" class="nav-btn">Browse Awards</button>
+                    <button onclick="logout()" class="nav-btn">Logout</button>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Welcome Section -->
+            <section id="welcome-section" class="section">
+                <div class="hero">
+                    <h2>Welcome to the Awards & Grants Portal</h2>
+                    <p>Discover and apply for awards and grants that match your projects and initiatives.</p>
+                    <div class="stats">
+                        <div class="stat">
+                            <span class="stat-number" id="total-awards">Loading...</span>
+                            <span class="stat-label">Available Awards</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">$1M+</span>
+                            <span class="stat-label">Total Funding</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Login Section -->
+            <section id="login-section" class="section" style="display: none;">
+                <div class="form-container">
+                    <h2>Login</h2>
+                    <form id="login-form">
+                        <div class="input-group">
+                            <label for="login-username">Username or Email:</label>
+                            <input type="text" id="login-username" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="login-password">Password:</label>
+                            <input type="password" id="login-password" required>
+                        </div>
+                        <button type="submit" class="primary-btn">Login</button>
+                        <div class="form-links">
+                            <span>Don't have an account? 
+                                <a href="#" onclick="showRegister()">Register here</a>
+                            </span>
+                        </div>
+                    </form>
+                    <div class="demo-credentials">
+                        <h4>Demo Credentials:</h4>
+                        <p><strong>Admin:</strong> admin / admin123</p>
+                        <p><strong>Applicant:</strong> applicant / applicant123</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Register Section -->
+            <section id="register-section" class="section" style="display: none;">
+                <div class="form-container">
+                    <h2>Register</h2>
+                    <form id="register-form">
+                        <div class="input-group">
+                            <label for="register-username">Username:</label>
+                            <input type="text" id="register-username" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="register-email">Email:</label>
+                            <input type="email" id="register-email" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="register-password">Password:</label>
+                            <input type="password" id="register-password" required minlength="6">
+                        </div>
+                        <div class="input-group">
+                            <label for="register-firstname">First Name:</label>
+                            <input type="text" id="register-firstname" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="register-lastname">Last Name:</label>
+                            <input type="text" id="register-lastname" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="register-organization">Organization (Optional):</label>
+                            <input type="text" id="register-organization">
+                        </div>
+                        <button type="submit" class="primary-btn">Register</button>
+                        <div class="form-links">
+                            <span>Already have an account? 
+                                <a href="#" onclick="showLogin()">Login here</a>
+                            </span>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="section" style="display: none;">
+                <div class="dashboard">
+                    <h2>Dashboard</h2>
+                    <div class="dashboard-cards">
+                        <div class="card">
+                            <h3>My Applications</h3>
+                            <div id="application-count" class="card-number">0</div>
+                            <button onclick="loadMyApplications()" class="card-btn">View Applications</button>
+                        </div>
+                        <div class="card">
+                            <h3>Available Awards</h3>
+                            <div id="available-awards-count" class="card-number">0</div>
+                            <button onclick="showAwards()" class="card-btn">Browse Awards</button>
+                        </div>
+                    </div>
+                    <div id="my-applications" class="applications-list"></div>
+                </div>
+            </section>
+
+            <!-- Awards Section -->
+            <section id="awards-section" class="section" style="display: none;">
+                <div class="awards-container">
+                    <div class="awards-header">
+                        <h2>Available Awards & Grants</h2>
+                        <div class="search-filters">
+                            <input type="text" id="search-awards" placeholder="Search awards..." onkeyup="searchAwards()">
+                            <select id="category-filter" onchange="filterAwards()">
+                                <option value="">All Categories</option>
+                                <option value="innovation">Innovation</option>
+                                <option value="community">Community</option>
+                                <option value="education">Education</option>
+                                <option value="environment">Environment</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="awards-list" class="awards-grid"></div>
+                </div>
+            </section>
+
+            <!-- Application Form Section -->
+            <section id="application-section" class="section" style="display: none;">
+                <div class="form-container">
+                    <h2>Apply for Award</h2>
+                    <div id="award-details" class="award-summary"></div>
+                    <form id="application-form">
+                        <input type="hidden" id="award-id">
+                        <div class="input-group">
+                            <label for="proposal">Project Proposal:</label>
+                            <textarea id="proposal" rows="6" required 
+                                placeholder="Describe your project, its objectives, and expected impact..."></textarea>
+                        </div>
+                        <div class="input-group">
+                            <label for="requested-amount">Requested Amount ($):</label>
+                            <input type="number" id="requested-amount" required min="1">
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" onclick="showAwards()" class="secondary-btn">Cancel</button>
+                            <button type="submit" class="primary-btn">Submit Application</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 Awards & Grants Portal. All rights reserved.</p>
+        </footer>
+
+        <!-- Loading Overlay -->
+        <div id="loading" class="loading-overlay" style="display: none;">
+            <div class="spinner"></div>
+        </div>
+
+        <!-- Messages -->
+        <div id="message" class="message" style="display: none;"></div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
